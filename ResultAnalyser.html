@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4A148C">
+<title>Result Analyser · Pavan Sir</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --purple:#4A148C; --purple2:#6A1B9A; --gold:#F9A825; --teal:#00695C;
+    --orange:#E65100; --red:#B71C1C; --ink:#1E1B24; --muted:#6b6675;
+    --line:#e7e3ee; --bg:#f6f3fb; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    background:linear-gradient(135deg,var(--purple),var(--purple2));
+    color:#fff; padding:22px 18px 20px; border-bottom:4px solid var(--gold);
+    position:sticky; top:0; z-index:10;
+  }
+  header h1{margin:0; font-size:19px; font-weight:800; letter-spacing:.2px}
+  header p{margin:4px 0 0; font-size:12.5px; opacity:.85}
+  main{padding:16px 14px 40px; max-width:760px; margin:0 auto}
+
+  .drop{
+    background:var(--card); border:2px dashed #cdbfe0; border-radius:16px;
+    padding:26px 18px; text-align:center; transition:.15s;
+  }
+  .drop.hot{border-color:var(--purple); background:#f3ecfb}
+  .drop .big{font-size:34px}
+  .drop h2{margin:8px 0 4px; font-size:16px}
+  .drop p{margin:0; color:var(--muted); font-size:13px}
+  .btn{
+    display:inline-block; margin-top:14px; background:var(--purple); color:#fff;
+    border:none; border-radius:10px; padding:12px 20px; font-size:15px; font-weight:600;
+    cursor:pointer;
+  }
+  .btn:active{transform:translateY(1px)}
+  input[type=file]{display:none}
+
+  .hint{margin:14px 4px 0; color:var(--muted); font-size:12.5px; line-height:1.5}
+  .status{margin:14px 4px 0; font-size:13.5px; color:var(--purple); font-weight:600}
+  .err{color:var(--red)}
+
+  .card{
+    background:var(--card); border-radius:16px; margin-top:16px; overflow:hidden;
+    box-shadow:0 2px 10px rgba(74,20,140,.06);
+  }
+  .card .top{
+    background:var(--purple); color:#fff; padding:13px 16px; border-bottom:3px solid var(--gold);
+  }
+  .card .top b{font-size:16px}
+  .card .top span{display:block; font-size:12px; opacity:.85; margin-top:2px}
+  .body{padding:14px 16px}
+
+  .kpis{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px}
+  .kpi{background:var(--bg); border-radius:10px; padding:10px}
+  .kpi .l{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
+  .kpi .v{font-size:16px; font-weight:800; margin-top:2px}
+  .kpi .s{font-size:11.5px; color:var(--muted)}
+
+  h3.sec{
+    font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#fff;
+    margin:16px 0 8px; padding:6px 10px; border-radius:7px; background:var(--teal);
+  }
+  h3.sec.orange{background:var(--orange)} h3.sec.red{background:var(--red)}
+  h3.sec.purple{background:var(--purple)}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  th,td{padding:7px 8px; text-align:left; border-bottom:1px solid var(--line)}
+  th{font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
+  td.n,th.n{text-align:right; font-variant-numeric:tabular-nums}
+
+  .bandrow{display:flex; align-items:flex-start; gap:10px; padding:7px 0; border-bottom:1px solid var(--line)}
+  .bandtag{flex:0 0 96px; color:#fff; font-weight:700; font-size:12px; border-radius:6px; padding:5px 8px; text-align:center}
+  .bandcnt{flex:0 0 26px; font-weight:800; font-size:15px}
+  .bandnames{flex:1; font-size:12.5px; color:#333; line-height:1.45}
+  .pill{display:inline-block; background:#f0e9f8; color:var(--purple); border-radius:20px; padding:3px 10px; font-size:12px; margin:3px 4px 0 0}
+  .weakpill{background:#fdeaea; color:var(--red)}
+  .note{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5}
+  .weakhi{background:#ffd9dc !important; font-weight:700}
+
+  .actions{margin-top:18px; display:flex; gap:10px; flex-wrap:wrap}
+  .actions .btn{margin-top:0}
+  .ghost{background:#efe9f7; color:var(--purple)}
+
+  footer{color:var(--muted); font-size:11.5px; text-align:center; margin-top:26px; line-height:1.6}
+
+  @media print{
+    header,.drop,.hint,.status,.actions,footer{display:none}
+    body{background:#fff}
+    .card{box-shadow:none; border:1px solid #ddd; page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Weekend Result Analyser</h1>
+  <p>Oxford Patil's PU Science College, Bagalkote · Pavan Sir</p>
+</header>
+<main>
+  <div class="drop" id="drop">
+    <div class="big">📄</div>
+    <h2>Add this weekend's marksheets</h2>
+    <p>Pick the result-sheet PDFs (you can select more than one)</p>
+    <label class="btn" for="file">Choose PDF files</label>
+    <input id="file" type="file" accept="application/pdf" multiple>
+  </div>
+  <div class="hint">Works right here on your phone — nothing is uploaded anywhere. Reads NEET (720), JEE (300) and mixed (480) sheets automatically. Weak students are flagged below 25%.</div>
+  <div class="status" id="status"></div>
+  <div id="out"></div>
+  <div class="actions" id="actions" style="display:none">
+    <button class="btn" onclick="window.print()">Save / print report</button>
+    <button class="btn ghost" onclick="reset()">Start over</button>
+  </div>
+  <footer>Weekend Result Analyser · built for Pavan Sir<br>Tip: in your browser menu, choose "Add to Home Screen" to keep it like an app.</footer>
+</main>
+
+<script>
+const SUBS=["PHY","CHEM","BIO","MAT","MATHS","BOT","ZOO"];
+const FULL={PHY:"Physics",CHEM:"Chemistry",BIO:"Biology",MAT:"Maths",MATHS:"Maths",BOT:"Botany",ZOO:"Zoology"};
+const WEAK_PCT=25, CRIT_PCT=20;
+const BANDS=[[600,null],[550,599],[500,549],[450,499],[400,449],[350,399],[300,349],[null,299]];
+const BAND_COLORS=["#1B5E20","#2E7D32","#558B2F","#9E9D24","#C49000","#EF6C00","#D84315","#B71C1C"];
+
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const ck=s=>(s||"").toUpperCase().replace(/[^A-Z]/g,"");
+const bandLabel=(lo,hi)=> hi===null?`${lo}+`:(lo===null?`Below ${hi+1}`:`${lo}–${hi}`);
+const esc=s=>(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+async function parsePDF(file){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+  let items=[], meta="";
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const tc=await page.getTextContent();
+    for(const it of tc.items){
+      if(it.str.trim()!=="") items.push({str:it.str,x:it.transform[4],y:it.transform[5],page:p});
+    }
+  }
+  meta=items.filter(i=>i.page===1).map(i=>i.str).join(" ");
+  const sorted=items.slice().sort((a,b)=>a.page-b.page||b.y-a.y||a.x-b.x);
+  const rows=[]; let cur=null;
+  for(const it of sorted){
+    if(!cur||it.page!==cur.page||Math.abs(it.y-cur.y)>4){cur={page:it.page,y:it.y,cells:[]};rows.push(cur);}
+    cur.cells.push(it);
+  }
+  let headerCols=null; const students=[];
+  for(const r of rows){
+    const cells=r.cells.slice().sort((a,b)=>a.x-b.x);
+    const keys=cells.map(c=>ck(c.str));
+    if(!headerCols && keys.includes("PHY") && keys.includes("CHEM")){
+      headerCols=[];
+      for(const c of cells){const k=ck(c.str); if(SUBS.includes(k)||k==="TOTAL") headerCols.push({key:k,x:c.x});}
+      continue;
+    }
+    if(!headerCols) continue;
+    const roll=(cells[0]&&/^\d+$/.test(cells[0].str.trim()))?parseInt(cells[0].str):null;
+    if(roll===null) continue;
+    const firstSubX=Math.min(...headerCols.map(h=>h.x));
+    const name=cells.filter(c=>c.x<firstSubX-5&&!/^\d+$/.test(c.str.trim())).map(c=>c.str).join(" ").replace(/\s+/g," ").trim();
+    if(!name) continue;
+    const marks={};
+    for(const h of headerCols){
+      let best=null,bd=1e9;
+      for(const c of cells){
+        if(!/^-?\d+(\.\d+)?$/.test(c.str.trim())) continue;
+        const d=Math.abs(c.x-h.x); if(d<bd){bd=d;best=c;}
+      }
+      if(best&&bd<25) marks[h.key]=parseFloat(best.str);
+    }
+    students.push({roll,name,marks});
+  }
+  // metadata
+  const nameM=meta.match(/JR[_ ]?ONE|JR[_ ]?TWO|JR[_ ]?JEE[^0-9]*/i);
+  const dateM=meta.match(/(\d{2}-\d{2}-\d{4})/);
+  const maxM=meta.match(/MARKS\s*[:.]?\s*(\d+)/i);
+  const subM=meta.match(/SUB\s*[:.]?\s*([A-Z]+)/i);
+  const subjects=[...new Set(students.flatMap(s=>Object.keys(s.marks).filter(k=>k!=="TOTAL")))];
+  const maxTotal=maxM?parseInt(maxM[1]):null;
+  return {
+    name:(nameM?nameM[0]:"Section").replace(/_/g," ").trim(),
+    date:dateM?dateM[1]:"",
+    subjectSet:subM?subM[1]:"",
+    maxTotal, subjects,
+    perSubMax: (maxTotal&&subjects.length)?maxTotal/subjects.length:null,
+    students
+  };
+}
+
+function analyse(sec){
+  const {subjects:subs,perSubMax:pmax,maxTotal:tmax}=sec;
+  const studs=sec.students.map(st=>{
+    const calc=subs.reduce((a,s)=>a+(st.marks[s]||0),0);
+    const total=(st.marks.TOTAL!==undefined)?st.marks.TOTAL:calc;
+    return {...st,total,pct:tmax?total/tmax*100:null};
+  }).sort((a,b)=>b.total-a.total);
+  const n=studs.length, avg=studs.reduce((a,s)=>a+s.total,0)/n;
+  const subjAvg={};
+  subs.forEach(s=>{
+    const v=studs.map(x=>x.marks[s]).filter(x=>x!==undefined);
+    const a=v.reduce((p,c)=>p+c,0)/(v.length||1);
+    subjAvg[s]={avg:a,pct:pmax?a/pmax*100:null};
+  });
+  let weakest=subs[0]; subs.forEach(s=>{if(subjAvg[s].pct<subjAvg[weakest].pct)weakest=s;});
+  const weak=studs.filter(s=>s.pct!==null&&s.pct<WEAK_PCT);
+  return {studs,n,avg,avgPct:tmax?avg/tmax*100:0,subjAvg,weakest,weak};
+}
+
+function render(sec,a){
+  const tmax=sec.maxTotal, top=a.studs[0], bot=a.studs[a.studs.length-1];
+  let h=`<div class="card"><div class="top"><b>${esc(sec.name)}</b>
+    <span>${sec.date||""} &nbsp;·&nbsp; ${sec.subjectSet||""} &nbsp;·&nbsp; out of ${tmax} &nbsp;·&nbsp; ${a.n} students</span></div><div class="body">`;
+  h+=`<div class="kpis">
+    <div class="kpi"><div class="l">Class average</div><div class="v">${a.avg.toFixed(0)}/${tmax}</div><div class="s">${a.avgPct.toFixed(1)}%</div></div>
+    <div class="kpi"><div class="l">Highest</div><div class="v">${top.total}</div><div class="s">${esc(top.name)} · ${top.pct.toFixed(1)}%</div></div>
+    <div class="kpi"><div class="l">Lowest</div><div class="v">${bot.total}</div><div class="s">${esc(bot.name)} · ${bot.pct.toFixed(1)}%</div></div>
+    <div class="kpi"><div class="l">Weak (&lt;${WEAK_PCT}%)</div><div class="v">${a.weak.length}</div><div class="s">students</div></div>
+  </div>`;
+
+  // top 5
+  h+=`<h3 class="sec">Top 5</h3><table><tr><th>#</th><th>Name</th><th class="n">Total</th><th class="n">%</th></tr>`;
+  a.studs.slice(0,5).forEach((s,i)=>{h+=`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td class="n">${s.total}</td><td class="n">${s.pct.toFixed(1)}</td></tr>`;});
+  h+=`</table>`;
+
+  // marks bands (720 only)
+  h+=`<h3 class="sec purple">Marks bands</h3>`;
+  if(tmax===720){
+    BANDS.forEach((b,i)=>{
+      const [lo,hi]=b, L=lo===null?-1e9:lo, H=hi===null?1e9:hi;
+      const grp=a.studs.filter(s=>s.total>=L&&s.total<=H);
+      const names=grp.map(s=>`${esc(s.name)} (${s.total})`).join(", ")||"—";
+      h+=`<div class="bandrow"><span class="bandtag" style="background:${BAND_COLORS[i]}">${bandLabel(lo,hi)}</span>
+        <span class="bandcnt">${grp.length}</span><span class="bandnames">${names}</span></div>`;
+    });
+  } else {
+    h+=`<div class="note">This paper is out of ${tmax}. The 400/500/600 bands are set for the NEET 720 paper, so they aren't shown here.</div>`;
+  }
+
+  // subject-wise
+  h+=`<h3 class="sec orange">Subject-wise average</h3><table><tr><th>Subject</th><th class="n">Avg</th><th class="n">Avg %</th></tr>`;
+  sec.subjects.forEach(s=>{
+    const hi=s===a.weakest?' class="weakhi"':'';
+    h+=`<tr${hi}><td${hi}>${FULL[s]||s}${s===a.weakest?' · weakest':''}</td><td class="n"${hi}>${a.subjAvg[s].avg.toFixed(1)}</td><td class="n"${hi}>${a.subjAvg[s].pct.toFixed(1)}%</td></tr>`;
+  });
+  h+=`</table>`;
+
+  // weak students
+  h+=`<h3 class="sec red">Weak students · below ${WEAK_PCT}%</h3>`;
+  if(a.weak.length){ h+=`<div>`+a.weak.map(s=>`<span class="pill weakpill">${esc(s.name)} (${s.pct.toFixed(0)}%)</span>`).join("")+`</div>`; }
+  else h+=`<div class="note">None below the line — good week.</div>`;
+
+  h+=`</div></div>`;
+  return h;
+}
+
+const $=id=>document.getElementById(id);
+async function handle(files){
+  const list=[...files].filter(f=>f.name.toLowerCase().endsWith(".pdf"));
+  if(!list.length){ $("status").innerHTML='<span class="err">Please choose PDF files.</span>'; return; }
+  $("status").textContent="Reading "+list.length+" file(s)…"; $("out").innerHTML=""; $("actions").style.display="none";
+  const order={"JR ONE":0,"JR TWO":1,"JR JEE":2};
+  const results=[];
+  for(const f of list){
+    try{
+      const sec=await parsePDF(f);
+      if(!sec.students.length){ results.push({err:`Couldn't read student rows in ${f.name}.`}); continue; }
+      results.push({sec,a:analyse(sec)});
+    }catch(e){ results.push({err:`Error reading ${f.name}: ${e.message}`}); }
+  }
+  results.sort((x,y)=>{
+    const kx=x.sec?order[x.sec.name.replace(/\(.*/,"").trim()]??9:9;
+    const ky=y.sec?order[y.sec.name.replace(/\(.*/,"").trim()]??9:9;
+    return kx-ky;
+  });
+  let html="";
+  results.forEach(r=> html += r.err?`<div class="card"><div class="body err">${esc(r.err)}</div></div>`:render(r.sec,r.a));
+  $("out").innerHTML=html;
+  const ok=results.filter(r=>!r.err).length;
+  $("status").textContent=ok?`Done — ${ok} section(s) analysed.`:"";
+  $("actions").style.display= ok?"flex":"none";
+}
+function reset(){ $("out").innerHTML=""; $("status").textContent=""; $("actions").style.display="none"; $("file").value=""; window.scrollTo(0,0); }
+
+$("file").addEventListener("change",e=>handle(e.target.files));
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hot");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hot");}));
+drop.addEventListener("drop",e=>handle(e.dataTransfer.files));
+</script>
+</body>
+</html>
